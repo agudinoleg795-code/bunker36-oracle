@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>БУНКЕР 36 — Рок-Оракул</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            background-color: #12100e;
+            color: #f0ece6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 20px 16px 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .header-tag {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #ff6b00;
+            text-transform: uppercase;
+            font-weight: 800;
+            border: 1px solid rgba(255, 107, 0, 0.35);
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(255, 107, 0, 0.1);
+        }
+        h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 900;
+            color: #ff6b00;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .subtitle {
+            margin: 0;
+            font-size: 13px;
+            color: #a39e98;
+            line-height: 1.4;
+        }
+        .input-box {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #38322c;
+            background: #1c1917;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        .input-box:focus {
+            border-color: #ff6b00;
+        }
+        .oracle-orb {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff8c00, #992900 65%, #1a0800 100%);
+            box-shadow: 0 0 30px rgba(255, 107, 0, 0.45), inset 0 0 18px rgba(255, 220, 150, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            cursor: pointer;
+            margin: 4px 0;
+            user-select: none;
+        }
+        .oracle-orb.shaking {
+            animation: shake 0.45s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px) rotate(-5deg); }
+            50% { transform: translateX(8px) rotate(5deg); }
+            75% { transform: translateX(-6px) rotate(-3deg); }
+        }
+        .result-box {
+            width: 100%;
+            min-height: 110px;
+            background: #1c1917;
+            border: 1px solid #332d29;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .result-box.active {
+            border-color: #ff6b00;
+            background: #231b15;
+        }
+        .rank-badge {
+            display: none;
+            font-size: 12px;
+            font-weight: 800;
+            color: #ff9d42;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(255, 107, 0, 0.15);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+        .verdict-text {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #fff;
+        }
+        .card-preview {
+            width: 100%;
+            max-width: 340px;
+            border-radius: 12px;
+            border: 2px solid #ff6b00;
+            display: none;
+            margin-top: 4px;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        .btn-primary {
+            background: #ff6b00;
+            color: #fff;
+        }
+        .btn-download {
+            background: #28a745;
+            color: #fff;
+            display: none;
+        }
+        .btn-secondary {
+            background: #262320;
+            color: #b5afa8;
+            border: 1px solid #38332e;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-tag">// БУНКЕР 36 • ОРАКУЛ</div>
+    <h1>ОРАКУЛ БУНКЕРА</h1>
+    <p class="subtitle">Впиши свой вопрос (или оставь поле пустым) и жми на реактор. Получи звание, вердикт и карточку для комментов.</p>
+
+    <input type="text" id="questionInput" class="input-box" placeholder="Например: Идти ли завтра на работу?" maxlength="80">
+
+    <div class="oracle-orb" id="orb">🤘</div>
+
+    <div class="result-box" id="resultBox">
+        <div class="rank-badge" id="rankBadge"></div>
+        <div class="verdict-text" id="verdictText">Реактор прогрет на глубине 36 метров. Задай вопрос и жми кнопку!</div>
+    </div>
+
+    <img id="cardImage" class="card-preview" alt="Карточка Оракула">
+    <canvas id="cardCanvas" width="800" height="800" style="display:none;"></canvas>
+
+    <button type="button" class="btn btn-primary" id="askBtn">УЗНАТЬ ВЕРДИКТ</button>
+    <a id="downloadBtn" class="btn btn-download" download="bunker36-oracle.png">СКАЧАТЬ КАРТИНКУ ДЛЯ ВК</a>
+    <a href="https://vk.com" class="btn btn-secondary">НАЗАД НА РАДИО</a>
+</div>
+
+<script>
+    const ranks = [
+        "Барон Перегруза",
+        "Магистр Дисторшена",
+        "Хранитель Пенного",
+        "Повелитель Глубины 36",
+        "Адепт Пятничного Риффа",
+        "Ветеран Слэма",
+        "Рыцарь Сорванного Голоса",
+        "Генерал Тяжёлого Рока",
+        "Смотритель Пульта",
+        "Почётный Бункеровец"
+    ];
+
+    const generalAnswers = [
+        "Однозначно ДА! Врубай громкость на максимум и даже не сомневайся.",
+        "Реактор Бункера кричит: ТОРМОЗА ПРИДУМАЛИ ТРУСЫ, ДЕЛАЙ!",
+        "Не вздумай! Это такая же плохая идея, как включить попсу в эфире.",
+        "Шансы 50 на 50: либо сорвёшь куш, либо будет что вспомнить в старости.",
+        "Звёзды сошлись в козу! Сегодня удача полностью на твоей стороне.",
+        "Оракул в шоке. Налей кружечку пенного, выдохни и переспроси через час.",
+        "Да, но только если сделаешь это красиво и с огоньком!",
+        "Знаки говорят НЕТ. Лучше останься в бункере и послушай годный музон.",
+        "Всё получится, если не будешь тупить. Включай режим берсерка!",
+        "Ответ туманен... Протри экран или сделай звук погромче для резкости."
+    ];
+
+    const topicAnswers = {
+        work: [
+            "Начальство подождёт! Твоя главная работа сегодня — не потерять настрой.",
+            "Иди, но с таким видом, будто ты рок-звезда на гастролях.",
+            "Премия уже близко, но только если не будешь спорить с шефом до обеда."
+        ],
+        money: [
+            "Бабки будут! Главное — не спустить всё в первый же вечер после эфира.",
+            "Финансовый поток пробит, готовь карманы пошире!",
+            "Сейчас лучше придержать коней и не тратиться на всякую ерунду."
+        ],
+        love: [
+            "Врубай медляк и действуй смело — сегодня твоя харизма бьёт все рекорды!",
+            "Не усложняй! Скажи прямо, как есть — честность в бункере ценится выше всего.",
+            "Звёзды советуют сначала разобраться в себе, а потом уже лезть в омут."
+        ],
+        party: [
+            "Пятница наступает ровно в ту секунду, когда ты так решил. Врывайся!",
+            "Печень предупреждает: знай меру, завтра ещё эфир слушать!",
+            "Собирай банду — вечер обещает стать легендарным!"
+        ]
+    };
+
+    let busy = false;
+
+    function pickAnswer(question) {
+        const q = question.toLowerCase();
+        if (q.includes("работ") || q.includes("началь") || q.includes("шеф") || q.includes("увол")) {
+            return topicAnswers.work[Math.floor(Math.random() * topicAnswers.work.length)];
+        }
+        if (q.includes("денег") || q.includes("деньг") || q.includes("зарплат") || q.includes("бабл") || q.includes("купит")) {
+            return topicAnswers.money[Math.floor(Math.random() * topicAnswers.money.length)];
+        }
+        if (q.includes("люб") || q.includes("девуш") || q.includes("парн") || q.includes("жен") || q.includes("муж") || q.includes("свидан")) {
+            return topicAnswers.love[Math.floor(Math.random() * topicAnswers.love.length)];
+        }
+        if (q.includes("пятниц") || q.includes("вып") || q.includes("пив") || q.includes("гуля") || q.includes("концерт") || q.includes("отдых")) {
+            return topicAnswers.party[Math.floor(Math.random() * topicAnswers.party.length)];
+        }
+        return generalAnswers[Math.floor(Math.random() * generalAnswers.length)];
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = text.split(' ');
+        let line = '';
+        let currentY = y;
+
+        for (let n = 0; n < words.length; n++) {
+            const testLine = line + words[n] + ' ';
+            const metrics = ctx.measureText(testLine);
+            if (metrics.width > maxWidth && n > 0) {
+                ctx.fillText(line.trim(), x, currentY);
+                line = words[n] + ' ';
+                currentY += lineHeight;
+            } else {
+                line = testLine;
+            }
+        }
+        ctx.fillText(line.trim(), x, currentY);
+        return currentY + lineHeight;
+    }
+
+    function generateCard(rank, question, verdict) {
+        const canvas = document.getElementById('cardCanvas');
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#12100e';
+        ctx.fillRect(0, 0, 800, 800);
+
+        ctx.strokeStyle = '#ff6b00';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(24, 24, 752, 752);
+
+        ctx.fillStyle = '#ff6b00';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('// БУНКЕР 36 • ОРАКУЛ //', 400, 100);
+
+        ctx.fillStyle = '#ff9d42';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('ТВОЁ ЗВАНИЕ:', 400, 180);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 42px sans-serif';
+        ctx.fillText(rank.toUpperCase(), 400, 235);
+
+        let nextY = 320;
+        if (question.trim() !== '') {
+            ctx.fillStyle = '#a39e98';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('ВОПРОС:', 400, nextY);
+            nextY += 42;
+
+            ctx.fillStyle = '#e0dcd5';
+            ctx.font = 'italic 30px sans-serif';
+            nextY = wrapText(ctx, '«' + question.trim() + '»', 400, nextY, 660, 40) + 30;
+        } else {
+            nextY = 340;
+        }
+
+        ctx.fillStyle = '#ff6b00';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('ВЕРДИКТ РЕАКТОРА:', 400, nextY);
+        nextY += 50;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 36px sans-serif';
+        wrapText(ctx, verdict, 400, nextY, 660, 48);
+
+        ctx.fillStyle = '#756f68';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('РАДИО БУНКЕР 36 • ГЛУБИНА 36 МЕТРОВ', 400, 730);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        const img = document.getElementById('cardImage');
+        const dlBtn = document.getElementById('downloadBtn');
+
+        img.src = dataUrl;
+        img.style.display = 'block';
+        dlBtn.href = dataUrl;
+        dlBtn.style.display = 'block';
+    }
+
+    function runOracle() {
+        if (busy) return;
+        busy = true;
+
+        const orb = document.getElementById('orb');
+        const resultBox = document.getElementById('resultBox');
+        const rankBadge = document.getElementById('rankBadge');
+        const verdictText = document.getElementById('verdictText');
+        const question = document.getElementById('questionInput').value;
+
+        if (navigator.vibrate) {
+            navigator.vibrate([40, 30, 40]);
+        }
+
+        orb.classList.add('shaking');
+        resultBox.classList.remove('active');
+        rankBadge.style.display = 'none';
+        verdictText.innerText = 'Считываю сигналы из глубин бункера...';
+
+        setTimeout(() => {
+            orb.classList.remove('shaking');
+
+            const rank = ranks[Math.floor(Math.random() * ranks.length)];
+            const verdict = pickAnswer(question);
+
+            rankBadge.innerText = 'Звание: ' + rank;
+            rankBadge.style.display = 'inline-block';
+            verdictText.innerText = verdict;
+            resultBox.classList.add('active');
+
+            try {
+                generateCard(rank, question, verdict);
+            } catch (e) {
+                console.error(e);
+            }
+
+            busy = false;
+        }, 500);
+    }
+
+    document.getElementById('askBtn').addEventListener('click', runOracle);
+    document.getElementById('orb').addEventListener('click', runOracle);
+</script>
+
+</body>
+</html>
